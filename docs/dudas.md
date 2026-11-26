@@ -5,12 +5,16 @@
 
 ## Dudas abiertas
 
-- [ ] ¿Qué es `req.params`? (se verá en la Fase 6)
-- [ ] ¿Por qué se usa `async/await` al hablar con la base de datos?
+- (ninguna por ahora)
 
 ## Resueltas
 
-- [x] ¿Cómo "recuerda" OpenCode entre sesiones?
-      → No recuerda nada por sí solo. Cada sesión empieza en blanco y lo que hace es
-      **cargar archivos al inicio**: `AGENTS.md` siempre, y los archivos listados en
-      `opencode.json` (`docs/*.md`). La memoria real son estos `.md` que mantienes tú.
+- [x] porque se hace el app.js y index.js? cual es la funcionalidad de eso?
+- [x] no crees que faltan mas dependencias? o se intalaran despues? dependencias como mysql8 o 12 no recuerdo y otras mas
+- [x] que es /api/health??? siempre lo veo cuando me explican lo que de las apis? es una api con direccion inventada o que
+- [x] explicame cada linea de index.js que no entendi mucho, lo mismo con app.js
+- [x] para eso del require en ambos .js recuerdo que en package.json hay que hacer una cosa pero no recuerdo ademas que modificastes en ese archivo y porque?
+- [x] ya abri pero no entiendo COMO PUTAS HAGO ESAS PRUEBAS QUE DICES Y PA QUE PUTAS SON YO SOLO VEO UNA FUCKING PESTAÑA EN BLANCO CON EL PUERTO CON UN MENSAJE DE Cannot GET /
+- [x] que putas es Middleware  QUE TANTO FUCKING HABLAS MARICON DE MIERDA Y QUE PUTAS ES ESO DE BODY O OBJETO DE JS MARICON DE MIERDA TE DIJE QU EXPLIQUES TODOOOOO
+- [x] NO ENTIENDO ESA PUTA MIERDA DE REQ Y RES COMO QUE PUTAS BODY O CABECERAS O URL, NO SABES EXPLICAR UNA PUTA MIERDA
+- [x] PERO QUE PUTO COMANDO DICES MARICON DE MIERDA NO SABES EXPLICAR UNA MONMDA O QUE MALPARIDO scripts: son atajos. npm run dev ejecuta literalmente nodemon src/index.js. Sin el script tendrías que escribir el comando completo cada vez.
