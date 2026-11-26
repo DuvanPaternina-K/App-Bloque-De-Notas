@@ -6,11 +6,16 @@
 
 ## Fase 0 — Preparación y Git
 
-- (pendiente)
+- aprendi a hacer mi primer commit y hacer un repositorio local/remoto por medio de github desktop
+- aprendi a hacer un .gitignore
 
 ## Fase 1 — Servidor mínimo
 
-- (pendiente)
+- se instalaron las dependencias necesarias: express, dotenv, cors y nodemon (dev)
+- se creó server/src/app.js donde se configura Express: cors para permitir llamadas desde otros orígenes, express.json para leer cuerpos JSON, y la ruta GET /api/health
+- se creó server/src/index.js que lee el .env, arranca el servidor en el puerto definido y lo pone a escuchar
+- se agregaron los scripts "dev" y "start" en package.json para arrancar el servidor con nodemon o node
+- se probó el endpoint http://localhost:3000/api/health en el navegador y se vio {"status":"ok"}
 
 ## Fase 2 — Base de datos y conexión
 

@@ -3,15 +3,15 @@
 > Este archivo es la "memoria" del proyecto: OpenCode lo lee al empezar cada sesión.
 > Lo actualizas TÚ al terminar cada fase (2 minutos, no más).
 
-- **Fase actual:** 0 — Preparación y Git
-- **Hecho:** estructura de carpetas y archivos de documentación creados
-- **Siguiente paso:** instalar Node.js (LTS), MySQL 8 y Git; crear `.gitignore`; primer commit
+- **Fase actual:** Fase 2 — Base de datos y conexión
+- **Hecho:** por decidir en `PLAN.md`
+- **Siguiente paso:** por decidir en `PLAN.md`
 - **Decisiones tomadas:** ninguna todavía (stack definido en `PLAN.md` sección 4)
 
 ## Progreso por fases
 
-- [ ] Fase 0 — Preparación y Git
-- [ ] Fase 1 — Servidor mínimo ("Hola mundo")
+- [x] Fase 0 — Preparación y Git
+- [x] Fase 1 — Servidor mínimo ("Hola mundo")
 - [ ] Fase 2 — Base de datos y conexión
 - [ ] Fase 3 — Registro de usuarios
 - [ ] Fase 4 — Login y JWT
@@ -27,4 +27,4 @@
 
 | Fecha | Fase | Qué se hizo |
 |---|---|---|
-| 2026-11-25 | 0 | Se crearon las carpetas del proyecto y los archivos `.md` de documentación |
+| 2026-11-25 | 0 | Se crearon las carpetas del proyecto y los archivos `.md` de documentación y la fase 1|
