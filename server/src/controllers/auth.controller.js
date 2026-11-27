@@ -1,6 +1,7 @@
 // auth.controller.js: lógica de autenticación (registro y login).
 import bcrypt from "bcryptjs";
 import pool from "../config/db.js";
+import jwt from "jsonwebtoken";
 
 // POST /api/auth/register
 export async function register(req, res) {
@@ -53,6 +54,57 @@ export async function register(req, res) {
     });
   } catch (error) {
     console.error("Error en register:", error.message);
+    res.status(500).json({ error: "Error del servidor" });
+  }
+}
+
+// POST /api/auth/login
+export async function login(req, res) {
+  try {
+    // 1. Sacar los datos del body.
+    const { email, password } = req.body;
+
+    // 2. Validar que lleguen ambos campos.
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ error: "Email y contraseña son obligatorios" });
+    }
+
+    // 3. Buscar el usuario. Traemos el hash porque hay que compararlo.
+    const [rows] = await pool.query(
+      "SELECT id, email, password_hash FROM users WHERE email = ?",
+      [email],
+    );
+
+    const user = rows[0];
+
+    // 4. Comparar la contraseña escrita con el hash guardado.
+    //    Si el usuario no existe, no comparamos: passwordOk queda en false.
+    const passwordOk = user
+      ? await bcrypt.compare(password, user.password_hash)
+      : false;
+
+    // 5. Mismo mensaje para los dos casos: no revelamos si el email existe.
+    if (!user || !passwordOk) {
+      return res.status(401).json({ error: "Credenciales inválidas" });
+    }
+
+    // 6. Firmar el token con el id del usuario.
+    const token = jwt.sign(
+      { userId: user.id }, // lo que viaja dentro del token
+      process.env.JWT_SECRET, // la firma (secreta, nunca sale del servidor)
+      { expiresIn: process.env.JWT_EXPIRES_IN || "1h" },
+    );
+
+    // 7. Devolver el token. El hash NO se devuelve nunca.
+    console.log("Usuario logueado:", user.email); // para verlo en la terminal
+    res.json({
+      token,
+      user: { id: user.id, email: user.email },
+    });
+  } catch (error) {
+    console.error("Error en login:", error.message);
     res.status(500).json({ error: "Error del servidor" });
   }
 }
