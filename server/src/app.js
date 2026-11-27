@@ -3,6 +3,7 @@
 import express from "express";
 import cors from "cors";
 import pool from "./config/db.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -34,6 +35,9 @@ app.get("/api/db-test", async (req, res) => {
     res.status(500).json({ db: "error", mensaje: error.message });
   }
 });
+
+// Monta todas las rutas de auth bajo /api/auth
+app.use("/api/auth", authRoutes);
 
 // Exportamos la app configurada para que index.js la arranque.
 // (Más adelante los tests también la importarán sin abrir un puerto.)
