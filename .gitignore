@@ -1,5 +1,7 @@
 node_modules/
 .env
 .DS_Store
+AGENTS.md
+PLAN.md
+docs/
 opencode.json
-dudas.md
