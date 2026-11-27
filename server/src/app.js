@@ -1,7 +1,8 @@
 // app.js: aquí se CONFIGURA Express (middlewares y rutas).
 // No abre ningún puerto; de eso se encarga index.js.
-const express = require("express");
-const cors = require("cors");
+import express from "express";
+import cors from "cors";
+import pool from "./config/db.js";
 
 const app = express();
 
@@ -20,6 +21,20 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
+// Ruta de prueba de la base de datos: hace SELECT 1.
+// Si responde, la conexión a MySQL funciona.
+// GET http://localhost:3000/api/db-test
+app.get("/api/db-test", async (req, res) => {
+  try {
+    // pool.query devuelve [filas, columnas]. Solo nos interesan las filas.
+    const [rows] = await pool.query("SELECT 1 AS ok");
+    res.json({ db: "conectada", result: rows[0] });
+  } catch (error) {
+    console.error("Error de conexión a MySQL:", error.message);
+    res.status(500).json({ db: "error", mensaje: error.message });
+  }
+});
+
 // Exportamos la app configurada para que index.js la arranque.
 // (Más adelante los tests también la importarán sin abrir un puerto.)
-module.exports = app;
+export default app;
