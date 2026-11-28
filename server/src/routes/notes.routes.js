@@ -1,6 +1,6 @@
 // notes.routes.js: URLs del CRUD de notas.
 import { Router } from "express";
-import { listNotes, createNote } from "../controllers/notes.controller.js";
+import { listNotes, createNote, updateNote, deleteNote } from "../controllers/notes.controller.js";
 
 const router = Router();
 
@@ -9,5 +9,11 @@ router.get("/", listNotes);
 
 // POST /api/notes
 router.post("/", createNote);
+
+// PUT /api/notes/:id
+router.put("/:id", updateNote);
+
+// DELETE /api/notes/:id
+router.delete("/:id", deleteNote);
 
 export default router;
