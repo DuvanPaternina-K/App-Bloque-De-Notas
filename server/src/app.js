@@ -4,6 +4,7 @@ import express from "express";
 import cors from "cors";
 import pool from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -38,6 +39,13 @@ app.get("/api/db-test", async (req, res) => {
 
 // Monta todas las rutas de auth bajo /api/auth
 app.use("/api/auth", authRoutes);
+
+// Ruta protegida de prueba: solo responde si el token es válido.
+// GET http://localhost:3000/api/me
+app.get("/api/me", requireAuth, (req, res) => {
+  // req.userId lo puso el middleware, no el cliente.
+  res.json({ userId: req.userId });
+});
 
 // Exportamos la app configurada para que index.js la arranque.
 // (Más adelante los tests también la importarán sin abrir un puerto.)
