@@ -7,10 +7,11 @@ import jwt from "jsonwebtoken";
 export async function register(req, res) {
   try {
     // 1. Sacar los datos del body (gracias a express.json()).
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     // 2. Validar que lleguen ambos campos.
-    if (!email || !password) {
+    // 2.5 Validar que lleguen ambos campos Y que sean texto.
+    if (typeof email !== "string" || typeof password !== "string") {
       return res
         .status(400)
         .json({ error: "Email y contraseña son obligatorios" });
@@ -62,10 +63,10 @@ export async function register(req, res) {
 export async function login(req, res) {
   try {
     // 1. Sacar los datos del body.
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     // 2. Validar que lleguen ambos campos.
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string") {
       return res
         .status(400)
         .json({ error: "Email y contraseña son obligatorios" });

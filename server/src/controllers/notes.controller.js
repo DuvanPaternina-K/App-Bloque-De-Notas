@@ -20,11 +20,16 @@ export async function listNotes(req, res) {
 // POST /api/notes → crea una nota del usuario del token
 export async function createNote(req, res) {
   try {
-    const { title, content } = req.body;
+    const { title, content } = req.body || {};
 
-    // El título es obligatorio (en la BD es NOT NULL).
-    if (!title || title.trim() === "") {
+    // El título es obligatorio y debe ser texto (en la BD es NOT NULL).
+    if (typeof title !== "string" || title.trim() === "") {
       return res.status(400).json({ error: "El título es obligatorio" });
+    }
+
+    // El contenido es opcional, pero si viene debe ser texto.
+    if (content !== undefined && typeof content !== "string") {
+      return res.status(400).json({ error: "El contenido debe ser texto" });
     }
 
     const [result] = await pool.query(
@@ -46,17 +51,27 @@ export async function createNote(req, res) {
 // PUT /api/notes/:id → edita una nota mía
 export async function updateNote(req, res) {
   try {
-    const { id } = req.params;
-    const { title, content } = req.body;
+    const noteId = Number(req.params.id);
 
-    if (!title || title.trim() === "") {
+    // Si el id no es un entero positivo (ej. "abc"), no consultamos la BD.
+    if (!Number.isInteger(noteId) || noteId <= 0) {
+      return res.status(404).json({ error: "Nota no encontrada" });
+    }
+
+    const { title, content } = req.body || {};
+
+    if (typeof title !== "string" || title.trim() === "") {
       return res.status(400).json({ error: "El título es obligatorio" });
+    }
+
+    if (content !== undefined && typeof content !== "string") {
+      return res.status(400).json({ error: "El contenido debe ser texto" });
     }
 
     // 1. Comprobar que la nota existe Y es del usuario del token.
     const [rows] = await pool.query(
       "SELECT id FROM notes WHERE id = ? AND user_id = ?",
-      [id, req.userId],
+      [noteId, req.userId],
     );
 
     if (rows.length === 0) {
@@ -66,10 +81,14 @@ export async function updateNote(req, res) {
     // 2. Actualizar. El WHERE repite el dueño por seguridad.
     await pool.query(
       "UPDATE notes SET title = ?, content = ? WHERE id = ? AND user_id = ?",
-      [title.trim(), content || "", id, req.userId],
+      [title.trim(), content || "", noteId, req.userId],
     );
 
-    res.json({ id: Number(id), title: title.trim(), content: content || "" });
+    res.json({
+      id: Number(noteId),
+      title: title.trim(),
+      content: content || "",
+    });
   } catch (error) {
     console.error("Error en updateNote:", error.message);
     res.status(500).json({ error: "Error del servidor" });
@@ -79,11 +98,15 @@ export async function updateNote(req, res) {
 // DELETE /api/notes/:id → borra una nota mía
 export async function deleteNote(req, res) {
   try {
-    const { id } = req.params;
+    const noteId = Number(req.params.id);
+
+    if (!Number.isInteger(noteId) || noteId <= 0) {
+      return res.status(404).json({ error: "Nota no encontrada" });
+    }
 
     const [result] = await pool.query(
       "DELETE FROM notes WHERE id = ? AND user_id = ?",
-      [id, req.userId],
+      [noteId, req.userId],
     );
 
     if (result.affectedRows === 0) {
