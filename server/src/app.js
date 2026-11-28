@@ -4,6 +4,7 @@ import express from "express";
 import cors from "cors";
 import pool from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
+import notesRoutes from "./routes/notes.routes.js";
 import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
@@ -46,6 +47,10 @@ app.get("/api/me", requireAuth, (req, res) => {
   // req.userId lo puso el middleware, no el cliente.
   res.json({ userId: req.userId });
 });
+
+// Todas las rutas de notas pasan primero por requireAuth.
+// GET, POST, PUT y DELETE quedan protegidos con una sola línea.
+app.use("/api/notes", requireAuth, notesRoutes);
 
 // Exportamos la app configurada para que index.js la arranque.
 // (Más adelante los tests también la importarán sin abrir un puerto.)
