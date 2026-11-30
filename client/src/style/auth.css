@@ -1,0 +1,207 @@
+/* =========================================================
+   auth.css — pantallas de acceso (login y registro)
+   Paleta "verde grafito": vidrio oscuro + un solo verde.
+   Solo lo usan las páginas de acceso.
+   ========================================================= */
+
+/* ---------- 1. Tokens y fondo ---------- */
+.auth {
+  --auth-bg: #0f1211;
+  --auth-field: #131715;
+  --auth-border: #2b322c;
+  --auth-border-strong: #3b433c;
+  --auth-text: #f3f6f3;
+  --auth-muted: #9aa79e;
+  --auth-accent: #3ddc84;
+  --auth-accent-ring: rgba(61, 220, 132, 0.32);
+  --auth-btn: #eaf2ec;
+  --auth-btn-text: #0c1410;
+
+  color-scheme: dark;
+
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+
+  background-color: var(--auth-bg);
+  background-image:
+    radial-gradient(
+      900px 500px at 50% -10%,
+      rgba(61, 220, 132, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      700px 500px at 50% 110%,
+      rgba(122, 160, 133, 0.08),
+      transparent 70%
+    );
+
+  color: var(--auth-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Que el padding no agrande las cajas */
+.auth,
+.auth *,
+.auth *::before,
+.auth *::after {
+  box-sizing: border-box;
+}
+
+/* El template de Vite le pone un marco de 1126px a #root.
+   Solo lo anulamos mientras la pantalla de acceso está montada. */
+#root:has(.auth) {
+  width: 100%;
+  max-width: none;
+  border: 0;
+  text-align: initial;
+}
+
+/* ---------- 2. Panel ---------- */
+.auth-panel {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  gap: 28px;
+}
+
+.auth-gem {
+  justify-self: center;
+  filter: drop-shadow(0 10px 28px rgba(61, 220, 132, 0.22));
+}
+
+.auth-head {
+  text-align: center;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- 3. Formulario ---------- */
+.auth-form {
+  display: grid;
+  gap: 18px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 8px;
+}
+
+.auth-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.auth-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--auth-border);
+  border-radius: 10px;
+  background: var(--auth-field);
+  color: var(--auth-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.auth-input::placeholder {
+  color: #7f8c84;
+}
+
+.auth-input:hover {
+  border-color: var(--auth-border-strong);
+}
+
+.auth-input:focus-visible {
+  outline: none;
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 3px var(--auth-accent-ring);
+}
+
+/* Autocompletar del navegador: sin fondo blanco encima del oscuro */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--auth-text);
+  caret-color: var(--auth-text);
+  box-shadow: 0 0 0 1000px var(--auth-field) inset;
+  transition: background-color 9999s ease-out;
+}
+
+.auth-hint {
+  font-size: 0.75rem;
+  color: var(--auth-muted);
+}
+
+/* ---------- 4. Botón ---------- */
+.auth-submit {
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--auth-btn);
+  color: var(--auth-btn-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, transform 70ms ease;
+}
+
+.auth-submit:hover {
+  background: #ffffff;
+}
+
+.auth-submit:active {
+  transform: translateY(1px);
+}
+
+.auth-submit:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- 5. Pie ---------- */
+.auth-footer {
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--auth-muted);
+}
+
+.auth-link {
+  color: var(--auth-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 6. Móvil y movimiento ---------- */
+@media (max-width: 480px) {
+  .auth {
+    padding: 32px 16px;
+  }
+
+  .auth-panel {
+    gap: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-input,
+  .auth-submit {
+    transition-duration: 0.01ms;
+  }
+}

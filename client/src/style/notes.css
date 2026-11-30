@@ -1,0 +1,278 @@
+/* notes.css — pantalla principal (estructura estática, Fase 7) */
+
+.notes {
+  --n-bg: #0f1211;
+  --n-panel: rgba(255, 255, 255, 0.04);
+  --n-panel-hover: rgba(255, 255, 255, 0.07);
+  --n-border: rgba(255, 255, 255, 0.09);
+  --n-text: #f3f6f3;
+  --n-muted: #9aa79e;
+  --n-accent: #3ddc84;
+
+  display: grid;
+  grid-template-columns: 248px 1fr;
+
+  /* Altura fija: la página no scrollea, scrollean las columnas */
+  height: 100dvh;
+  overflow: hidden;
+
+  color: var(--n-text);
+  background-color: var(--n-bg);
+  background-image: radial-gradient(
+    900px 600px at 80% -10%,
+    rgba(61, 220, 132, 0.08),
+    transparent 70%
+  );
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.notes *,
+.notes *::before,
+.notes *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Barra lateral ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 20px 14px;
+  border-right: 1px solid var(--n-border);
+  background: var(--n-panel);
+  backdrop-filter: blur(18px);
+
+  /* Scroll propio: la sidebar no se mueve con las notas */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-brand {
+  padding: 4px 10px 16px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--n-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sidebar-item:hover {
+  background: var(--n-panel-hover);
+  color: var(--n-text);
+}
+
+.sidebar-item[aria-current="page"] {
+  background: var(--n-panel-hover);
+  color: var(--n-text);
+}
+
+.sidebar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--n-accent);
+}
+
+/* Zona inferior: aquí van los botones de cuenta */
+.sidebar-footer {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--n-border);
+  border-radius: 12px;
+  background: var(--n-panel);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(61, 220, 132, 0.18);
+  color: var(--n-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.user-name {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.user-mail {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--n-muted);
+}
+
+/* ---------- Contenido ---------- */
+.notes-main {
+  min-width: 0;
+  min-height: 0;
+  padding: 28px clamp(20px, 4vw, 44px);
+
+  /* Scroll propio del contenido */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.notes-main::-webkit-scrollbar {
+  width: 10px;
+}
+
+.notes-main::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.notes-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.notes-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.notes-count {
+  font-size: 0.8125rem;
+  color: var(--n-muted);
+}
+
+/* Bloques de la misma altura */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.note-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 18px;
+  border: 1px solid var(--n-border);
+  border-radius: 14px;
+  background: var(--n-panel);
+  backdrop-filter: blur(10px);
+}
+
+.note-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.note-content {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  color: var(--n-muted);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 760px) {
+  /* Una sola columna: barra arriba (auto) y contenido debajo (1fr) */
+  .notes {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .notes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--n-border);
+    overflow: visible;
+  }
+
+  .sidebar-brand {
+    padding: 0;
+  }
+
+  .sidebar-nav {
+    display: flex;
+  }
+
+  .sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 0 auto;
+  }
+
+  .sidebar-user {
+    padding: 6px 8px;
+  }
+
+  .user-mail {
+    display: none;
+  }
+
+  .notes-main {
+    padding: 18px 14px 32px;
+  }
+}
