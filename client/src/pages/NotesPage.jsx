@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import '../style/notes.css'
 
 const sampleNotes = [
@@ -36,10 +35,6 @@ function NotesPage() {
         </nav>
 
         <div className="sidebar-footer">
-          <Link className="sidebar-item" to="/login">
-            Log out
-          </Link>
-
           <div className="sidebar-user">
             <span className="avatar" aria-hidden="true">
               N

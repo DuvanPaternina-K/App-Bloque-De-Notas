@@ -191,25 +191,22 @@
   color: var(--n-muted);
 }
 
-/* Cascada: columnas con tarjetas de altura libre */
+/* Bloques de la misma altura */
 .notes-grid {
-  columns: 260px 3;
-  column-gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
 }
 
 .note-card {
   display: grid;
   gap: 8px;
-  margin: 0 0 14px;
+  align-content: start;
   padding: 18px;
   border: 1px solid var(--n-border);
   border-radius: 14px;
   background: var(--n-panel);
   backdrop-filter: blur(10px);
-
-  /* Evita que una tarjeta se corte entre dos columnas */
-  break-inside: avoid;
-  page-break-inside: avoid;
 }
 
 .note-title {
@@ -231,9 +228,14 @@
 
 /* ---------- Móvil ---------- */
 @media (max-width: 760px) {
+  /* Una sola columna: barra arriba (auto) y contenido debajo (1fr) */
   .notes {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
+  }
+
+  .notes-grid {
+    grid-template-columns: 1fr;
   }
 
   .sidebar {
@@ -262,10 +264,6 @@
     margin: 0 0 0 auto;
   }
 
-  .sidebar-footer .sidebar-item {
-    width: auto;
-  }
-
   .sidebar-user {
     padding: 6px 8px;
   }
@@ -276,9 +274,5 @@
 
   .notes-main {
     padding: 18px 14px 32px;
-  }
-
-  .notes-grid {
-    columns: 1;
   }
 }
