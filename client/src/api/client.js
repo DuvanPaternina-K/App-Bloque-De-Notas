@@ -20,7 +20,13 @@ export function clearSession() {
 
 export function getSavedUser() {
   const raw = localStorage.getItem(USER_KEY)
-  return raw ? JSON.parse(raw) : null
+  if (!raw) return null
+
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
 }
 
 export async function request(path, options = {}) {

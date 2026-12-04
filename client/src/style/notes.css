@@ -41,6 +41,7 @@
   padding: 20px 14px;
   border-right: 1px solid var(--n-border);
   background: var(--n-panel);
+  -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 
   /* Scroll propio: la sidebar no se mueve con las notas */
@@ -76,6 +77,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: 44px;
   padding: 9px 10px;
   border: 0;
   border-radius: 9px;
@@ -137,14 +139,25 @@
   font-weight: 700;
 }
 
+/* Sin min-width: 0 un email largo estira el bloque y rompe la sidebar */
+.sidebar-user > div {
+  min-width: 0;
+}
+
 .user-name {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .user-mail {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.6875rem;
   color: var(--n-muted);
 }
@@ -173,6 +186,7 @@
 
 .notes-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
@@ -206,6 +220,7 @@
   border: 1px solid var(--n-border);
   border-radius: 14px;
   background: var(--n-panel);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 

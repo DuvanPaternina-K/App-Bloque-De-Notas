@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext.jsx'
 import '../style/notes.css'
 
 const sampleNotes = [
@@ -22,6 +23,10 @@ const sampleNotes = [
 ]
 
 function NotesPage() {
+  const { user } = useAuth()
+  const email = user?.email ?? ''
+  const initial = email ? email[0].toUpperCase() : '?'
+
   return (
     <main className="notes">
       <aside className="sidebar">
@@ -37,11 +42,11 @@ function NotesPage() {
         <div className="sidebar-footer">
           <div className="sidebar-user">
             <span className="avatar" aria-hidden="true">
-              N
+              {initial}
             </span>
             <div>
-              <span className="user-name">Guest</span>
-              <span className="user-mail">Not signed in</span>
+              <span className="user-name">{email.split('@')[0]}</span>
+              <span className="user-mail">{email}</span>
             </div>
           </div>
         </div>

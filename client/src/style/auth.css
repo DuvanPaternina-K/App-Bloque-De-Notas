@@ -205,3 +205,19 @@
     transition-duration: 0.01ms;
   }
 }
+
+/* ---------- 7. Error y estado de carga ---------- */
+.auth-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  border-radius: 10px;
+  background: rgba(255, 107, 107, 0.1);
+  color: #ffb4b4;
+  font-size: 0.8125rem;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
