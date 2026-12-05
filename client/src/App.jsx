@@ -1,5 +1,6 @@
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import LoginPage from './pages/LoginPage.jsx'
+import NotePage from './pages/NotePage.jsx'
 import NotesPage from './pages/NotesPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
@@ -8,7 +9,7 @@ function App() {
   const { pathname } = useLocation()
 
   const esPantallaCompleta =
-    pathname === '/login' || pathname === '/register' || pathname === '/notes'
+    pathname === '/login' || pathname === '/register' || pathname.startsWith('/notes')
 
   return (
     <div>
@@ -29,6 +30,14 @@ function App() {
           element={
             <ProtectedRoute>
               <NotesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notes/:id"
+          element={
+            <ProtectedRoute>
+              <NotePage />
             </ProtectedRoute>
           }
         />

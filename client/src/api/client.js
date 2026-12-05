@@ -1,64 +1,68 @@
 // client/src/api/client.js
 // Todas las llamadas a la API pasan por aquí.
 
-const TOKEN_KEY = 'notes_token'
-const USER_KEY = 'notes_user'
+const TOKEN_KEY = "notes_token";
+const USER_KEY = "notes_user";
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY)
+  return localStorage.getItem(TOKEN_KEY);
 }
 
 export function saveSession(token, user) {
-  localStorage.setItem(TOKEN_KEY, token)
-  localStorage.setItem(USER_KEY, JSON.stringify(user))
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
 export function clearSession() {
-  localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(USER_KEY)
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
 }
 
 export function getSavedUser() {
-  const raw = localStorage.getItem(USER_KEY)
-  if (!raw) return null
+  const raw = localStorage.getItem(USER_KEY);
+  if (!raw) return null;
 
   try {
-    return JSON.parse(raw)
+    return JSON.parse(raw);
   } catch {
-    return null
+    return null;
   }
 }
 
 export async function request(path, options = {}) {
-  const { body, headers, ...rest } = options
-  const token = getToken()
+  const { body, headers, ...rest } = options;
+  const token = getToken();
 
   const response = await fetch(`/api${path}`, {
     ...rest,
     headers: {
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  });
 
   if (response.status === 204) {
-    return null
+    return null;
   }
 
-  const data = await response.json().catch(() => null)
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
     if (response.status === 401) {
-      clearSession()
-      window.dispatchEvent(new Event('auth:expired'))
+      const esIntentoDeLogin = path === "/auth/login";
+
+      if (token && !esIntentoDeLogin) {
+        clearSession();
+        window.dispatchEvent(new Event("auth:expired"));
+      }
     }
 
-    const error = new Error(data?.error || `Error ${response.status}`)
-    error.status = response.status
-    throw error
+    const error = new Error(data?.error || `Error ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
 
-  return data
+  return data;
 }
