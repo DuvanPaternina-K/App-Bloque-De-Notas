@@ -1,14 +1,30 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
 import '../style/auth.css'
 
 function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(event) {
+  const { register } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleSubmit(event) {
     event.preventDefault()
-    console.log('Registro (todavía sin API):', { email, password })
+    setError('')
+    setLoading(true)
+
+    try {
+      await register(email, password)
+      navigate('/notes', { replace: true })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -48,8 +64,14 @@ function RegisterPage() {
             <span className="auth-hint">Mínimo 8 caracteres.</span>
           </label>
 
-          <button className="auth-submit" type="submit">
-            Crear cuenta
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button className="auth-submit" type="submit" disabled={loading}>
+            {loading ? 'Creando cuenta…' : 'Crear cuenta'}
           </button>
         </form>
 
