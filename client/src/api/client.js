@@ -33,15 +33,23 @@ export async function request(path, options = {}) {
   const { body, headers, ...rest } = options;
   const token = getToken();
 
-  const response = await fetch(`/api${path}`, {
-    ...rest,
-    headers: {
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let response;
+
+  try {
+    response = await fetch(`/api${path}`, {
+      ...rest,
+      headers: {
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    const error = new Error("No se pudo conectar con el servidor");
+    error.status = 0;
+    throw error;
+  }
 
   if (response.status === 204) {
     return null;
