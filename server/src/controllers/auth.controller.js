@@ -24,7 +24,7 @@ export async function register(req, res, next) {
     );
 
     if (existing.length > 0) {
-      console.log("Intento de registro con email duplicado:", email);
+      console.log("Intento de registro con email duplicado");
       return res.status(409).json({ error: "El email ya está registrado" });
     }
 
@@ -86,7 +86,7 @@ export async function login(req, res, next) {
     );
 
     // 6. Devolver el token. El hash NO se devuelve nunca.
-    console.log("Usuario logueado:", user.email);
+    console.log("Usuario logueado:", user.id);
     res.json({
       token,
       user: { id: user.id, email: user.email },

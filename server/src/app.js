@@ -46,7 +46,9 @@ app.get("/api/db-test", async (req, res) => {
     res.json({ db: "conectada", result: rows[0] });
   } catch (error) {
     console.error("Error de conexión a MySQL:", error.message);
-    res.status(500).json({ db: "error", mensaje: error.message });
+    res
+      .status(500)
+      .json({ db: "error", mensaje: "No se pudo conectar con la base de datos" });
   }
 });
 
