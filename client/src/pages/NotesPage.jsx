@@ -8,6 +8,7 @@ function NotesPage() {
   const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -35,7 +36,13 @@ function NotesPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [retryCount])
+
+  function handleRetry() {
+    setError('')
+    setLoading(true)
+    setRetryCount((count) => count + 1)
+  }
 
   return (
     <main className="notes">
@@ -52,11 +59,19 @@ function NotesPage() {
         {loading && <p className="notes-status">Loading…</p>}
 
         {!loading && error && (
-          <p className="notes-status notes-status-error">{error}</p>
+          <div className="notes-status notes-status-error" role="alert">
+            <p>{error}</p>
+            <button className="notes-retry" type="button" onClick={handleRetry}>
+              Try again
+            </button>
+          </div>
         )}
 
         {!loading && !error && notes.length === 0 && (
-          <p className="notes-status">No notes yet.</p>
+          <div className="notes-status">
+            <p>No notes yet.</p>
+            <p>Press “New note” in the sidebar to create your first one.</p>
+          </div>
         )}
 
         {!loading && !error && notes.length > 0 && (

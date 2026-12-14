@@ -9,32 +9,46 @@ import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
-// Permite que el navegador llame a esta API desde otro origen
-// (ej. el frontend en localhost:5173). Lo entenderás en la Fase 7.
-app.use(cors());
+// ------------- CORS -------------
+// Solo estos orígenes pueden llamar a la API desde un navegador.
+// CLIENT_ORIGIN puede tener varios separados por coma.
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim());
 
-// Lee el body de las peticiones que vienen en JSON y lo deja en req.body.
-// Sin esta línea, en un POST req.body sería undefined.
-app.use(express.json());
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Sin cabecera Origin (Postman, curl, servidor a servidor) se permite.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origen no permitido por CORS"));
+    },
+  }),
+);
+
+// Lee el body JSON. 64 kb: 10.000 caracteres en UTF-8 pueden ocupar 40 kb.
+app.use(express.json({ limit: "64kb" }));
 
 // Ruta de salud: sirve para comprobar que el servidor está vivo.
 // GET http://localhost:3000/api/health
 app.get("/api/health", (req, res) => {
-  // req = lo que llega (petición). res = lo que devolvemos (respuesta).
   res.json({ status: "ok" });
 });
 
 // Ruta de prueba de la base de datos: hace SELECT 1.
-// Si responde, la conexión a MySQL funciona.
 // GET http://localhost:3000/api/db-test
 app.get("/api/db-test", async (req, res) => {
   try {
-    // pool.query devuelve [filas, columnas]. Solo nos interesan las filas.
     const [rows] = await pool.query("SELECT 1 AS ok");
     res.json({ db: "conectada", result: rows[0] });
   } catch (error) {
     console.error("Error de conexión a MySQL:", error.message);
-    res.status(500).json({ db: "error", mensaje: error.message });
+    res
+      .status(500)
+      .json({ db: "error", mensaje: "No se pudo conectar con la base de datos" });
   }
 });
 
@@ -44,14 +58,38 @@ app.use("/api/auth", authRoutes);
 // Ruta protegida de prueba: solo responde si el token es válido.
 // GET http://localhost:3000/api/me
 app.get("/api/me", requireAuth, (req, res) => {
-  // req.userId lo puso el middleware, no el cliente.
   res.json({ userId: req.userId });
 });
 
 // Todas las rutas de notas pasan primero por requireAuth.
-// GET, POST, PUT y DELETE quedan protegidos con una sola línea.
 app.use("/api/notes", requireAuth, notesRoutes);
 
-// Exportamos la app configurada para que index.js la arranque.
-// (Más adelante los tests también la importarán sin abrir un puerto.)
+// ------------- 404 -------------
+// Cualquier ruta que no exista responde JSON, no HTML.
+app.use((req, res) => {
+  res.status(404).json({ error: "Ruta no encontrada" });
+});
+
+// ------------- Errores -------------
+// Cuatro argumentos: así Express sabe que es un manejador de errores.
+app.use((error, req, res, next) => {
+  // JSON mal escrito en el body.
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "El body no es un JSON válido" });
+  }
+
+  // Body más grande que el límite de express.json().
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ error: "El body es demasiado grande" });
+  }
+
+  // El error que lanzamos desde cors().
+  if (error.message === "Origen no permitido por CORS") {
+    return res.status(403).json({ error: "Origen no permitido" });
+  }
+
+  console.error("Error no controlado:", error);
+  return res.status(500).json({ error: "Error del servidor" });
+});
+
 export default app;

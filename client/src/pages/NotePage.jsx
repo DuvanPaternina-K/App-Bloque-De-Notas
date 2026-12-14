@@ -4,6 +4,9 @@ import { request } from "../api/client.js";
 import Sidebar from "../components/SideBar.jsx";
 import "../style/notes.css";
 
+const TITLE_MAX = 150;
+const CONTENT_MAX = 10000;
+
 function NotePage() {
   const { id } = useParams();
   const dialogRef = useRef(null);
@@ -13,6 +16,7 @@ function NotePage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [loadedId, setLoadedId] = useState(null);
+  const [loadCount, setLoadCount] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -33,11 +37,16 @@ function NotePage() {
 
         if (!found) {
           setLoadError("Note not found.");
+          setNote(null);
+          setError("");
+          setStatus("");
         } else {
           setLoadError("");
           setNote(found);
           setTitle(found.title);
           setContent(found.content ?? "");
+          setError("");
+          setStatus("");
         }
       } catch (err) {
         if (!cancelled) {
@@ -55,7 +64,13 @@ function NotePage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, loadCount]);
+
+  function handleRetryLoad() {
+    setLoadError("");
+    setLoadedId(null);
+    setLoadCount((count) => count + 1);
+  }
 
   async function handleSave(event) {
     event.preventDefault();
@@ -97,7 +112,7 @@ function NotePage() {
 
     try {
       await request(`/notes/${id}`, { method: "DELETE" });
-      navigate("/notes");
+      navigate("/notes", { replace: true });
     } catch (err) {
       setError(err.message);
       setDeleting(false);
@@ -115,7 +130,7 @@ function NotePage() {
             ← All notes
           </Link>
 
-          {note && (
+          {!loading && !loadError && note && (
             <div className="editor-actions">
               {status && <span className="editor-status">{status}</span>}
 
@@ -143,7 +158,16 @@ function NotePage() {
         {loading && <p className="notes-status">Loading…</p>}
 
         {!loading && loadError && (
-          <p className="notes-status notes-status-error">{loadError}</p>
+          <div className="notes-status notes-status-error" role="alert">
+            <p>{loadError}</p>
+            <button
+              className="notes-retry"
+              type="button"
+              onClick={handleRetryLoad}
+            >
+              Try again
+            </button>
+          </div>
         )}
 
         {!loading && !loadError && note && (
@@ -152,6 +176,8 @@ function NotePage() {
               className="editor-title"
               type="text"
               value={title}
+              maxLength={TITLE_MAX}
+              disabled={saving}
               onChange={(event) => {
                 setTitle(event.target.value);
                 setStatus("");
@@ -160,9 +186,17 @@ function NotePage() {
               aria-label="Title"
             />
 
+            {title.length >= TITLE_MAX - 20 && (
+              <p className="editor-counter">
+                {title.length} / {TITLE_MAX}
+              </p>
+            )}
+
             <textarea
               className="editor-content"
               value={content}
+              maxLength={CONTENT_MAX}
+              disabled={saving}
               onChange={(event) => {
                 setContent(event.target.value);
                 setStatus("");
@@ -171,7 +205,17 @@ function NotePage() {
               aria-label="Content"
             />
 
-            {error && <p className="editor-error">{error}</p>}
+            {content.length >= CONTENT_MAX - 500 && (
+              <p className="editor-counter">
+                {content.length} / {CONTENT_MAX}
+              </p>
+            )}
+
+            {error && (
+              <p className="editor-error" role="alert">
+                {error}
+              </p>
+            )}
           </form>
         )}
       </section>
@@ -182,6 +226,11 @@ function NotePage() {
         role="alertdialog"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-text"
+        onCancel={(event) => {
+          if (deleting) {
+            event.preventDefault();
+          }
+        }}
       >
         <h2 className="confirm-title" id="confirm-title">
           Delete this note?
