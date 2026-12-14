@@ -360,8 +360,42 @@
   font-size: 0.875rem;
 }
 
+.notes-status p {
+  margin: 0;
+}
+
+.notes-status p + p {
+  margin-top: 4px;
+}
+
 .notes-status-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   color: #ff8a8a;
+}
+
+.notes-retry {
+  padding: 8px 14px;
+  border: 1px solid var(--n-border);
+  border-radius: 10px;
+  background: var(--n-panel);
+  color: var(--n-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notes-retry:hover {
+  background: var(--n-panel-hover);
+  border-color: var(--n-accent);
+}
+
+.notes-retry:focus-visible {
+  outline: 2px solid var(--n-accent);
+  outline-offset: 2px;
 }
 
 /* Bloques de la misma altura */
@@ -460,13 +494,15 @@ a.note-card:focus-visible {
   color: var(--n-muted);
 }
 
-.editor-title:focus,
-.editor-content:focus {
+.editor-title:focus {
   outline: none;
+  border-bottom-color: var(--n-accent);
 }
 
-.editor-title:focus {
-  border-bottom-color: var(--n-accent);
+.editor-content:focus-visible {
+  outline: 2px solid var(--n-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .editor-content {
@@ -498,6 +534,14 @@ a.note-card:focus-visible {
   margin: 0;
   color: #ff8a8a;
   font-size: 0.8125rem;
+}
+
+.editor-counter {
+  margin: 0;
+  color: var(--n-muted);
+  font-size: 0.75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .editor-button {

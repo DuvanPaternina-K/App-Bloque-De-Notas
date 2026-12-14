@@ -48,8 +48,18 @@ export function AuthProvider({ children }) {
       setUser(null)
     }
 
+    function handleStorage() {
+      setToken(getToken())
+      setUser(getSavedUser())
+    }
+
     window.addEventListener('auth:expired', handleExpired)
-    return () => window.removeEventListener('auth:expired', handleExpired)
+    window.addEventListener('storage', handleStorage)
+
+    return () => {
+      window.removeEventListener('auth:expired', handleExpired)
+      window.removeEventListener('storage', handleStorage)
+    }
   }, [])
 
   const value = {
