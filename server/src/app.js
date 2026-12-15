@@ -5,6 +5,7 @@ import cors from "cors";
 import pool from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import notesRoutes from "./routes/notes.routes.js";
+import foldersRoutes from "./routes/folders.routes.js";
 import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
@@ -60,6 +61,9 @@ app.use("/api/auth", authRoutes);
 app.get("/api/me", requireAuth, (req, res) => {
   res.json({ userId: req.userId });
 });
+
+// Todas las rutas de carpetas pasan primero por requireAuth.
+app.use("/api/folders", requireAuth, foldersRoutes);
 
 // Todas las rutas de notas pasan primero por requireAuth.
 app.use("/api/notes", requireAuth, notesRoutes);

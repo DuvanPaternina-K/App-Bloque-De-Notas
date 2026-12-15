@@ -31,15 +31,39 @@ export async function register(req, res, next) {
     // 4. Hashear la contraseña (nunca se guarda en texto plano).
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // 5. Insertar el usuario.
-    const [result] = await pool.query(
-      "INSERT INTO users (email, password_hash) VALUES (?, ?)",
-      [email, passwordHash],
-    );
+    // 5. Crear el usuario y su carpeta por defecto en la MISMA transacción:
+    //    si una de las dos INSERT falla, no queda un usuario sin carpeta.
+    const connection = await pool.getConnection();
+    let userId;
+
+    try {
+      await connection.beginTransaction();
+
+      const [result] = await connection.query(
+        "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+        [email, passwordHash],
+      );
+
+      userId = result.insertId;
+
+      // "Unsorted" es la carpeta que no se puede borrar: siempre hay
+      // un sitio donde crear notas.
+      await connection.query(
+        "INSERT INTO folders (user_id, name, is_default) VALUES (?, 'Unsorted', 1)",
+        [userId],
+      );
+
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
 
     // 6. Responder sin el hash.
     res.status(201).json({
-      id: result.insertId,
+      id: userId,
       email,
     });
   } catch (error) {
@@ -79,11 +103,9 @@ export async function login(req, res, next) {
     }
 
     // 5. Firmar el token con el id del usuario.
-    const token = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || "1h" },
-    );
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
+      expiresIn: process.env.JWT_EXPIRES_IN || "1h",
+    });
 
     // 6. Devolver el token. El hash NO se devuelve nunca.
     console.log("Usuario logueado:", user.id);

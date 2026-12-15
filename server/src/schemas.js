@@ -57,3 +57,19 @@ export function parseBody(schema, body) {
 
   return { data: result.data };
 }
+
+// Carpetas: el nombre es obligatorio y único dentro de las del usuario.
+export const folderSchema = z.object({
+  name: z
+    .string({ error: "Folder name is required" })
+    .trim()
+    .min(1, "Folder name is required")
+    .max(100, "Folder name cannot exceed 100 characters"),
+});
+
+// Express entrega los parámetros de la URL como texto ("12", "abc").
+// Devuelve un entero positivo o null para que el controlador responda 404.
+export function parseIdParam(value) {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
